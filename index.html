@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-KewR7fhzpgTus8HwTGK3Iae64TFbhmlOOS6rb1PNYJA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.gold-api.com https://open.er-api.com https://cdn.jsdelivr.net https://overpass-api.de https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold Saathi: live gold aur silver value</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f5f4;--card:#fff;--ink:#17231f;--mute:#56655f;--line:#cdd6d2;--band:#5a1230;--gold:#f2c14e}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101815;--card:#18231f;--ink:#eaf1ee;--mute:#9fb0a9;--line:#31423b;--band:#4a1028}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,system-ui,sans-serif}
+header{background:var(--band);color:#fff;padding:32px 20px}
+header div,main{max-width:640px;margin:auto}
+h1{margin:0;font-size:1.1rem;font-weight:600}
+#big{font:600 clamp(2.4rem,11vw,4rem)/1.15 Fraunces,Georgia,serif;color:var(--gold);margin:12px 0 4px}
+main{padding:20px}
+h2{font:600 1.3rem Fraunces,Georgia,serif;margin:24px 0 8px}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-size:.9rem;color:var(--mute)}
+input,select,button{width:100%;padding:10px;font:inherit;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
+button{cursor:pointer;margin-top:12px}
+#total{font:600 2rem Fraunces,Georgia,serif;margin:16px 0 0}
+a{color:inherit;font-weight:600}
+[lang=hi] .e,[lang=en] .h{display:none}
+svg{width:100%;height:auto}
+small,#status{color:var(--mute)}
+header #status{color:#f1dbe3}
+[hidden]{display:none!important}
+body{padding-bottom:90px}
+header{border-radius:0 0 28px 28px}
+#day{margin:4px 0 0;font-weight:600}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
+#chips button{width:auto;flex:none;margin:0;border-radius:99px;padding:8px 16px}
+button{border-radius:12px;transition:transform .1s}
+button:active{transform:scale(.96)}
+#chips .on{background:var(--band);color:#fff;border-color:var(--band)}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 16px 16px;animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+input,select{border-radius:12px}
+input[type=range]{padding:0;accent-color:#c28a12}
+#total{background:var(--bg);border-radius:14px;padding:12px;text-align:center}
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{border:0;margin:0;padding:6px 2px;font-size:.85rem}
+nav b{display:block;font-size:1.3rem}
+nav .on{background:var(--bg);font-weight:600}
+#slip,.card{border:2px dashed var(--line);border-radius:14px;padding:4px 14px 10px}
+#slip h3,.card h3{text-align:center;margin:10px 0}
+#slip div,.card div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+#slip div:last-child,.card div:last-child{border:0;font-size:1.2rem}
+#share{display:flex;align-items:center;justify-content:center;gap:10px;background:#25d366;color:#06301a;border-radius:99px;padding:14px;text-decoration:none;font-size:1.05rem}
+#share svg{width:24px;height:24px}
+.card{margin-top:12px;font-weight:400;font-family:Mukta,system-ui,sans-serif;font-size:1rem;text-align:left}
+.shop,#diary p{display:grid;gap:4px;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.shop a,.go{background:var(--band);color:#fff;border-radius:99px;padding:10px;text-align:center;text-decoration:none}
+header{background:linear-gradient(135deg,var(--band),#8a4b0f,var(--band));background-size:200% 200%;animation:flow 8s ease infinite}
+@keyframes flow{50%{background-position:100% 50%}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101815;--card:#18231f;--ink:#eaf1ee;--mute:#9fb0a9;--line:#31423b;--band:#4a1028}
+:root[data-theme=light]{color-scheme:light;--bg:#f3f5f4;--card:#fff;--ink:#17231f;--mute:#56655f;--line:#cdd6d2;--band:#5a1230}
+#big.loading{animation:pulse 1s infinite alternate}
+@keyframes pulse{to{opacity:.3}}
+.cuts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cuts button{margin:0;min-height:76px;font-weight:600;animation:in .4s both}
+.cuts button:nth-child(2){animation-delay:.08s}.cuts button:nth-child(3){animation-delay:.16s}.cuts button:nth-child(4){animation-delay:.24s}
+.picks{display:flex;gap:8px}.picks button{margin:6px 0;border-radius:99px}
+.coin{width:84px;height:84px;margin:20px auto;border-radius:50%;display:grid;place-items:center;font-size:2.4rem;color:#6b4300;background:radial-gradient(circle at 35% 30%,#ffe9a8,#d99a1c);border:4px solid #b97d0e;animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotateY(360deg)}}
+.guide li{padding:8px;border-radius:10px;animation:glow 6s infinite}
+.guide li:nth-child(2){animation-delay:2s}.guide li:nth-child(3){animation-delay:4s}
+@keyframes glow{0%,30%{background:rgba(242,193,78,.35)}40%,100%{background:transparent}}
+details{margin-top:20px}summary{cursor:pointer;padding:10px 0;font-weight:600}
+#theme,#lang{width:auto;margin:0 8px 8px 0}
+#chart{touch-action:pan-y}
+#tip{text-align:center;font-weight:600}
+
+#welcome{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:28px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 30%,#8a2350,#2a0715)}
+#welcome h2{margin:0;font-size:2.4rem;color:#f2c14e;animation:in .8s both}
+#enter{width:auto;padding:12px 32px;border:0;border-radius:99px;background:#f2c14e;color:#2a0715;font-weight:600;animation:in .8s .8s both}
+#welcome{gap:18px}
+#greet{color:#f7d9a0;font-size:1.1rem}
+.spark{font-size:2.6rem;color:#f2c14e;animation:pulse 1.4s infinite alternate}
+#line{max-width:420px;font:600 1.7rem/1.5 Fraunces,Mukta,serif;animation:in 1.2s both .3s}
+#line small{display:block;font:400 1rem Mukta,sans-serif;color:#f1dbe3;margin-top:10px}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#5a1230">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div id="welcome"><h2>Gold Saathi</h2><p id="greet"></p><p id="line"></p><button id="enter"><span class="h">आज का भाव देखें →</span><span class="e">See today’s rate →</span></button></div>
+<header><div>
+<h1>Gold Saathi: 24K gold, 10 gram</h1>
+<p id="big" aria-live="polite">₹ …</p>
+<p id="status">…</p>
+</div></header>
+<main>
+<button id="lang">English / हिंदी</button>
+<label><span class="h">भाव न दिखे तो 24K, 10g रेट (बिना GST) लिखें</span><span class="e">If no price loads, enter the 24K 10g rate (before GST)</span><input id="man" type="number" min="0" placeholder="Khali chhodne par live rate"></label>
+<table>
+<thead><tr><th>Purity</th><th>1 gram</th><th>10 gram</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<button id="refresh"><span class="h">भाव रीफ़्रेश करें</span><span class="e">Refresh price</span></button>
+
+<h2><span class="h">चाँदी का भाव (999 शुद्ध)</span><span class="e">Silver rate (999 fine)</span></h2>
+<table>
+<thead><tr><th>1 gram</th><th>10 gram</th><th>1 kg</th></tr></thead>
+<tbody><tr><td id="s1">…</td><td id="s10">…</td><td id="s1000">…</td></tr></tbody>
+</table>
+<p><small id="sstat">…</small></p>
+<h2><span class="h">तांबे का भाव (कॉपर)</span><span class="e">Copper rate</span></h2>
+<table><thead><tr><th>100 g</th><th>500 g</th><th>1 kg</th></tr></thead><tbody><tr><td id="cu1">…</td><td id="cu5">…</td><td id="cu10">…</td></tr></tbody></table>
+<p><small id="custat"></small></p>
+<p><small><span class="h">यह अंतरराष्ट्रीय भाव है। बाज़ार या बर्तन का रेट अलग होगा (शुल्क, GST और बनवाई शामिल नहीं)।</span><span class="e">International price. Local metal or utensil rates differ (no duty, GST or making).</span></small></p>
+
+<h2><span class="h">अपने सोने की कीमत निकालें</span><span class="e">Value your gold</span></h2>
+<div class="grid">
+<label><span class="h">वज़न (ग्राम)</span><span class="e">Weight (grams)</span><input id="wt" type="number" min="0" step="0.01" value="10"></label><label><span class="h">नग/स्टोन का वज़न (ग्राम)</span><span class="e">Stone weight (grams)</span><input id="stone" type="number" min="0" step="any" value="0"></label>
+<label><span class="h">हॉलमार्क कोड / कैरेट</span><span class="e">Hallmark code / carat</span><select id="kt"><option value="999">999 (24K)</option><option value="958">958 (23K)</option><option value="916" selected>916 (22K)</option><option value="750">750 (18K)</option><option value="585">585 (14K)</option><option value="375">375 (9K)</option></select></label>
+<label><span class="h">मेकिंग चार्ज %</span><span class="e">Making charge %</span><input id="mk" type="number" min="0" value="0"></label>
+<label><span class="h">आयात शुल्क %</span><span class="e">Import duty %</span><input id="duty" type="number" min="0" value="15"></label>
+<label><span class="h">GST %</span><span class="e">GST %</span><input id="gst" type="number" min="0" value="3"></label>
+</div>
+<p id="total" aria-live="polite">₹ …</p>
+<p><small><span class="h">यह अंतरराष्ट्रीय भाव से निकाला गया अनुमान है। दुकान का रेट अलग हो सकता है।</span><span class="e">An estimate from the international spot price. Shop rates can differ.</span></small></p>
+<h2><span class="h">बिल जाँचें</span><span class="e">Check a bill</span></h2>
+<p><small><span class="h">ऊपर वाला वज़न, कोड और मेकिंग % इस्तेमाल होता है।</span><span class="e">Uses the weight, code and making % above.</span></small></p><div class="grid"><label><span class="h">बिल की कुल रकम ₹</span><span class="e">Bill total ₹</span><input id="bill" type="number" min="0" value=""></label></div><p id="billout"></p>
+<h2><span class="h">पुराना सोना बेचने की कीमत</span><span class="e">Resale value</span></h2>
+<div class="grid"><label><span class="h">दुकान की कटौती %</span><span class="e">Shop deduction %</span><input id="cut" type="number" min="0" value="3"></label></div><p id="sellout"></p>
+<h2><span class="h">बजट में कितना सोना</span><span class="e">Gold within your budget</span></h2>
+<div class="grid"><label><span class="h">बजट ₹</span><span class="e">Budget ₹</span><input id="bud" type="number" min="0" value="50000"></label></div><p id="budout"></p>
+<h2><span class="h">दो दुकानों की तुलना</span><span class="e">Compare two shops</span></h2>
+<div class="grid"><label><span class="h">दुकान A: 10g रेट (बिना GST)</span><span class="e">Shop A: 10g rate (before GST)</span><input id="ra" type="number" min="0" value=""></label><label><span class="h">दुकान A: मेकिंग %</span><span class="e">Shop A: making %</span><input id="ma" type="number" min="0" value="0"></label><label><span class="h">दुकान B: 10g रेट (बिना GST)</span><span class="e">Shop B: 10g rate (before GST)</span><input id="rb" type="number" min="0" value=""></label><label><span class="h">दुकान B: मेकिंग %</span><span class="e">Shop B: making %</span><input id="mb" type="number" min="0" value="0"></label></div><p><small><span class="h">रेट उसी कैरेट का लिखें जो आप ख़रीद रहे हैं।</span><span class="e">Enter rates for the carat you are buying.</span></small></p><p id="cmpout"></p>
+<h2><span class="h">प्राइस अलर्ट</span><span class="e">Price alert</span></h2>
+<div class="grid"><label><span class="h">24K 10g इससे नीचे आए तो बताएँ ₹</span><span class="e">Alert when 24K 10g falls to ₹</span><input id="target" type="number" min="0" value=""></label></div><p id="alert" role="status"></p><p><small><span class="h">अलर्ट पेज खुला रहने पर ही काम करता है।</span><span class="e">Works only while this page is open.</span></small></p>
+<h2><span class="h">पिछले दिनों का भाव</span><span class="e">Price history</span></h2>
+<div class="grid"><button id="d7">7 <span class="h">दिन</span><span class="e">days</span></button><button id="d30">30 <span class="h">दिन</span><span class="e">days</span></button></div><div id="chart"></div>
+<h2><span class="h">पास की ज्वेलरी दुकान</span><span class="e">Jewellers near you</span></h2>
+<button id="near" class="go">📍 <span class="h">मेरे पास की दुकानें दिखाएँ</span><span class="e">Show shops near me</span></button><p id="nstat" role="status"></p><div id="shops"></div>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=BIS+hallmark+jewellers+near+me" target="_blank" rel="noopener"><span class="h">Google Maps पर पास के ज्वेलर देखें</span><span class="e">Find nearby jewellers on Google Maps</span></a></p>
+<p><small><span class="h">ख़रीदने से पहले BIS निशान, शुद्धता कोड और HUID देखें। HUID को BIS CARE ऐप में जाँचें।</span><span class="e">Before buying, check the BIS mark, purity code and HUID. Verify the HUID in the BIS CARE app.</span></small></p>
+<h2><span class="h">छिपा चार्ज पकड़ें</span><span class="e">Hidden charge detector</span></h2>
+<div class="grid"><label><span class="h">दुकान का आख़िरी दाम ₹ (GST सहित)</span><span class="e">Shop final price ₹ (with GST)</span><input id="quote" type="number" min="0" step="any" value=""></label></div><p id="hidden"></p>
+<h2><span class="h">पुराना गहना बदलकर नया</span><span class="e">Exchange old jewellery</span></h2>
+<p><small><span class="h">नया गहना: ऊपर वाला वज़न, कोड और मेकिंग %।</span><span class="e">New item: weight, code and making % from the calculator.</span></small></p><div class="grid"><label><span class="h">पुराने सोने का शुद्ध वज़न (g)</span><span class="e">Old gold net weight (g)</span><input id="owt" type="number" min="0" step="any" value=""></label><label><span class="h">पुराना कोड</span><span class="e">Old code</span><input id="ocode" type="number" min="0" step="any" value="916"></label><label><span class="h">कटौती %</span><span class="e">Deduction %</span><input id="ocut" type="number" min="0" step="any" value="3"></label></div><p id="exch"></p>
+<h2><span class="h">शॉप स्लिप</span><span class="e">Shop slip</span></h2>
+<div id="slip"></div><p><a id="share" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.600-1.200A9 9 0 1 0 12 3z"/></svg><span class="h">WhatsApp पर भेजें</span><span class="e">Share on WhatsApp</span></a></p>
+<h2><span class="h">शादी गोल्ड प्लानर</span><span class="e">Wedding gold planner</span></h2>
+<div class="grid"><label><span class="h">लक्ष्य (ग्राम)</span><span class="e">Target (grams)</span><input id="tg" type="number" min="0" step="any" value=""></label><label><span class="h">तारीख़</span><span class="e">Target date</span><input id="td" type="date" min="0" step="any" value=""></label></div><p id="plan"></p>
+<h2><span class="h">खरीद डायरी</span><span class="e">Purchase diary</span></h2>
+<div class="grid"><label><span class="h">ख़रीद की तारीख़</span><span class="e">Purchase date</span><input id="pd" type="date" min="0" step="any" value=""></label><label><span class="h">शुद्ध वज़न (g)</span><span class="e">Net weight (g)</span><input id="pg" type="number" min="0" step="any" value=""></label><label><span class="h">कोड</span><span class="e">Code</span><input id="pc" type="number" min="0" step="any" value="916"></label><label><span class="h">चुकाई रकम ₹</span><span class="e">Amount paid ₹</span><input id="pa" type="number" min="0" step="any" value=""></label></div><button id="add"><span class="h">डायरी में जोड़ें</span><span class="e">Add to diary</span></button><div id="diary"></div><p id="dmsg"></p>
+<h2><span class="h">होम</span><span class="e">Home</span></h2><div id="home"><div class="cuts"><button data-go="2,0"><span class="h">🧮 कीमत निकालें</span><span class="e">🧮 Value gold</span></button><button data-go="3,0"><span class="h">🧾 बिल जाँचें</span><span class="e">🧾 Check bill</span></button><button data-go="3,4"><span class="h">📍 पास की दुकान</span><span class="e">📍 Nearby shops</span></button><button data-go="4,0"><span class="h">📒 मेरी डायरी</span><span class="e">📒 My diary</span></button></div><div class="coin" aria-hidden="true">₹</div><h3><span class="h">हॉलमार्क कैसे पढ़ें</span><span class="e">How to read a hallmark</span></h3><ol class="guide"><li><span class="h">BIS का तिकोना निशान देखें</span><span class="e">Look for the BIS triangle mark</span></li><li><span class="h">कोड देखें: 916 यानी 22K</span><span class="e">Read the code: 916 means 22K</span></li><li><span class="h">6 अक्षर का HUID BIS CARE ऐप में जाँचें</span><span class="e">Verify the 6-character HUID in BIS CARE</span></li></ol></div>
+</main>
+<footer><p><small><span class="h">भाव अनुमान के लिए हैं, ख़रीद या निवेश की सलाह नहीं। दुकान से रेट मिलाएँ।</span><span class="e">Rates are estimates, not buying or investment advice. Confirm with your jeweller.</span></small></p><p><small><span class="h">निजता: डायरी इसी ब्राउज़र में रहती है। दुकान खोजने पर आपकी लोकेशन OpenStreetMap सेवा को भेजी जाती है।</span><span class="e">Privacy: the diary stays in this browser. Shop search sends your location to an OpenStreetMap service.</span></small></p><p><small><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></small></p></footer>
+<script>
+const $=id=>document.getElementById(id);
+const rs=n=>'₹ '+Math.round(n).toLocaleString('en-IN');
+const num=id=>Math.max(0,parseFloat($(id).value)||0);
+let spot=null,fx=null;
+
+function draw(){
+  const man=num('man');
+  if(!man&&(!spot||!fx))return;
+  const base=man?man/10:spot/31.1034768*fx*(1+num('duty')/100);
+  const withGst=base*(1+num('gst')/100);
+  $('big').textContent=rs(withGst*10);
+  $('rows').innerHTML=[24,22,18,14].map(k=>{
+    const g=withGst*k/24;
+    return `<tr><td>${k}K</td><td>${rs(g)}</td><td>${rs(g*10)}</td></tr>`;
+  }).join('');
+  const metal=base*num('kt')/1000*netWt();
+  extras(base);
+  more(base);
+  cards(base);
+}
+
+async function getJSON(url){
+  const r=await fetch(url,{cache:'no-store'});
+  if(!r.ok)throw new Error(r.status);
+  return r.json();
+}
+
+let silver=null,sfx=null;
+function drawSilver(){
+  if(!silver||!sfx)return;
+  const g=silver/31.1034768*sfx*(1+num('duty')/100)*(1+num('gst')/100);
+  [1,10,1000].forEach(w=>$('s'+w).textContent=rs(g*w));
+}
+
+async function loadSilver(){
+  try{
+    const [m,f]=await Promise.all([
+      getJSON('https://api.gold-api.com/price/XAG'),
+      getJSON('https://open.er-api.com/v6/latest/USD')
+    ]);
+    if(!(m.price>0&&f.rates&&f.rates.INR>0))throw new Error('bad data');
+    silver=m.price;sfx=f.rates.INR;
+    $('sstat').textContent=T('लाइव भाव से अनुमान, शुल्क और GST सहित।','Live estimate with duty and GST.');
+  }catch(e){
+    try{
+      const d=await getJSON('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json');
+      if(!(d.usd.xag>0&&d.usd.inr>0))throw new Error('bad data');
+      silver=1/d.usd.xag;sfx=d.usd.inr;
+      $('sstat').textContent=T(`बैकअप भाव, तारीख़: ${d.date}`,`Backup rate, date: ${d.date}`);
+    }catch(err){
+      $('sstat').textContent=T('चाँदी का भाव लोड नहीं हुआ।','Silver rate could not be loaded.');
+    }
+  }
+  drawSilver();
+}
+
+async function load(){
+  try{
+    const [g,f]=await Promise.all([
+      getJSON('https://api.gold-api.com/price/XAU'),
+      getJSON('https://open.er-api.com/v6/latest/USD')
+    ]);
+    if(!(g.price>0&&f.rates&&f.rates.INR>0))throw new Error('bad data');
+    spot=g.price;fx=f.rates.INR;
+    draw();
+    const t=new Date(g.updatedAt||Date.now()).toLocaleString('en-IN');
+    $('status').textContent=T(`लाइव भाव, समय: ${t}`,`Live price, time: ${t}`);
+  }catch(e){
+    try{
+      const d=await getJSON('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json');
+      if(!(d.usd.xau>0&&d.usd.inr>0))throw new Error('bad data');
+      spot=1/d.usd.xau;fx=d.usd.inr;
+      draw();
+      $('status').textContent=T(`बैकअप भाव, तारीख़: ${d.date}`,`Backup daily rate, date: ${d.date}`);
+    }catch(err){
+      $('status').textContent=T('भाव लोड नहीं हुआ।','Price could not be loaded.')+T(` फ़ाइल Chrome में खोलें या रेट खुद लिखें। (${err.message})`,` Open the file in Chrome or type the rate yourself. (${err.message})`);
+    }
+  }
+}
+
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',()=>{draw();drawSilver();}));
+const T=(h,e)=>document.documentElement.lang==='hi'?h:e;
+function extras(base){
+  const g=1+num('gst')/100,p=num('kt')/1000,w=netWt(),mk=1+num('mk')/100;
+  const est=base*p*w*mk*g,d=num('bill')-est;
+  $('billout').textContent=num('bill')&&est?`${T('अनुमान','Estimate')} ${rs(est)}. ${T('बिल','Bill is')} ${rs(Math.abs(d))} ${d>0?T('ज़्यादा है','higher'):T('कम है','lower')} (${(d/est*100).toFixed(1)}%)`:'';
+  $('sellout').textContent=`${T('लगभग मिलेंगे','You may get about')} ${rs(base*p*w*Math.max(0,1-num('cut')/100))}`;
+  $('budout').textContent=`${(num('bud')/(base*p*mk*g)).toFixed(2)} g (${$('kt').value})`;
+  const [x,y]=[['ra','ma'],['rb','mb']].map(([r,m])=>num(r)/10*w*(1+num(m)/100)*g);
+  $('cmpout').textContent=x&&y?`A ${rs(x)}, B ${rs(y)}. ${x===y?T('दोनों बराबर','Same price'):(x<y?'A':'B')+T(' सस्ती है, बचत ',' is cheaper by ')+rs(Math.abs(x-y))}`:'';
+  const now=base*g*10;
+  $('alert').textContent=num('target')&&now<=num('target')?`${T('भाव आपके लक्ष्य पर है:','Price has hit your target:')} ${rs(now)}`:'';
+}
+
+let days=7;const cache={};
+async function history(n){
+  days=n;$('chart').textContent=T('लोड हो रहा है…','Loading…');
+  const dates=Array.from({length:n},(_,i)=>new Date(Date.now()-(n-i)*864e5).toISOString().slice(0,10));
+  const got=await Promise.all(dates.map(async date=>{
+    try{
+      cache[date]??=(await getJSON(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${date}/v1/currencies/usd.json`)).usd;
+      const u=cache[date];
+      return u.xau>0&&u.inr>0?{date,v:u.inr/u.xau/31.1034768*10*(1+num('duty')/100)*(1+num('gst')/100)}:null;
+    }catch(e){return null;}
+  }));
+  if(n!==days)return;
+  const a=got.filter(Boolean);
+  if(a.length<2){$('chart').textContent=T('पुराना भाव नहीं मिला।','History could not be loaded.');return;}
+  window.hist=a;
+  const v=a.map(o=>o.v),lo=Math.min(...v),hi=Math.max(...v);
+  const pts=v.map((y,i)=>`${5+i*590/(v.length-1)},${165-(y-lo)/(hi-lo||1)*150}`).join(' ');
+  $('chart').innerHTML=`<svg viewBox="0 0 600 180" role="img" aria-label="24K 10g"><polyline points="${pts}" fill="none" stroke="#c28a12" stroke-width="3"/></svg><small>24K 10g: ${a[0].date} ${rs(v[0])} → ${a.at(-1).date} ${rs(v.at(-1))} (min ${rs(lo)}, max ${rs(hi)})</small>`;
+}
+$('d7').onclick=()=>history(7);
+$('d30').onclick=()=>history(30);
+$('lang').onclick=()=>{const r=document.documentElement;r.lang=r.lang==='hi'?'en':'hi';draw();history(days);loadAll();};
+history(7);
+
+function netWt(){return Math.max(0,num('wt')-num('stone'));}
+let diary=[],lastBase=0;
+try{const d=JSON.parse(localStorage.getItem('goldDiary'));if(Array.isArray(d))diary=d.filter(x=>x&&typeof x.d==='string'&&[x.g,x.c,x.a].every(Number.isFinite)).slice(-500);}catch(e){}
+function save(){
+  try{localStorage.setItem('goldDiary',JSON.stringify(diary));$('dmsg').textContent='';}
+  catch(e){$('dmsg').textContent=T('इस ब्राउज़र में डायरी सेव नहीं हुई।','Diary could not be saved in this browser.');}
+}
+function more(base){
+  lastBase=base;
+  const g=1+num('gst')/100,w=netWt(),p=num('kt')/1000,metal=base*p*w;
+  const total=metal*(1+num('mk')/100)*g;
+
+  const q=num('quote');
+  if(q&&metal){
+    const m=(q/g/metal-1)*100;
+    $('hidden').textContent=`${T('असल मेकिंग चार्ज','Effective making charge')}: ${m.toFixed(1)}% (${rs(q/g-metal)} + GST)`+(m<0?T('। दाम अनुमान से कम है, वज़न और शुद्धता जाँचें।','. Below estimate, so check weight and purity.'):'');
+  }else $('hidden').textContent='';
+
+  const old=base*num('ocode')/1000*num('owt')*Math.max(0,1-num('ocut')/100),cash=total-old;
+  $('exch').textContent=num('owt')?`${T('पुराने की कीमत','Old value')} ${rs(old)}. ${cash>=0?T('आपको देने होंगे','You pay'):T('आपको मिलेंगे','You get back')} ${rs(Math.abs(cash))}`:'';
+
+  const now2=new Date();
+  const rows=[
+    [T('तारीख़','Date'),now2.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})],
+    [T('समय','Time'),now2.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})],
+    [T('24K रेट (10g, GST से पहले)','24K rate (10g, before GST)'),rs(base*10)],
+    [T('शुद्धता कोड','Purity code'),$('kt').value],
+    [T('इस कोड का रेट (10g)','Rate for this code (10g)'),rs(base*p*10)],
+    [T('शुद्ध वज़न','Net weight'),w+' g'],
+    [T('सोने की कीमत','Gold value'),rs(metal)],
+    [T('मेकिंग','Making')+` (${num('mk')}%)`,rs(metal*num('mk')/100)],
+    [`GST (${num('gst')}%)`,rs(total-total/g)],
+    [T('कुल अनुमान','Estimated total'),rs(total)]
+  ];
+  $('slip').innerHTML=`<h3>${T('सोना भाव पर्ची','Gold estimate slip')}</h3>`+rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+  $('share').href='https://wa.me/?text='+encodeURIComponent(`*${T('सोना भाव पर्ची','Gold estimate slip')}*\n\n`+rows.map((r,i)=>i===rows.length-1?`\n*${r[0]}: ${r[1]}*`:`${r[0]}: ${r[1]}`).join('\n'));
+
+  const months=Math.max(1,Math.ceil((new Date($('td').value)-Date.now())/(864e5*30.44)));
+  $('plan').textContent=num('tg')&&$('td').value&&new Date($('td').value)>Date.now()?`${months} ${T('महीने, हर महीने लगभग','months, about')} ${rs(num('tg')*base*p*g/months)} ${T('बचाएँ','per month')} (${$('kt').value}, ${T('आज के भाव पर, मेकिंग के बिना','at today’s rate, without making')})`:'';
+  showDiary();
+}
+function showDiary(){
+  const box=$('diary');box.textContent='';
+  diary.forEach((d,i)=>{
+    const now=lastBase*d.c/1000*d.g,diff=now-d.a,row=document.createElement('p'),x=document.createElement('button');
+    row.textContent=`${d.d}: ${d.g} g (${d.c}), ${T('चुकाया','paid')} ${rs(d.a)}, ${T('आज','today')} ${rs(now)}, ${diff>=0?T('फ़ायदा','gain'):T('नुक़सान','loss')} ${rs(Math.abs(diff))}`;
+    x.textContent=T('हटाएँ','Remove');
+    x.onclick=()=>{diary.splice(i,1);save();showDiary();};
+    row.append(x);box.append(row);
+  });
+}
+$('add').onclick=()=>{
+  if(!num('pg')||!num('pa')){$('dmsg').textContent=T('वज़न और रकम भरें।','Enter weight and amount.');return;}
+  diary.push({d:$('pd').value||new Date().toISOString().slice(0,10),g:num('pg'),c:num('pc'),a:num('pa')});
+  save();showDiary();
+};
+
+function card(id,title,rows){
+  const x=$(id);x.className=rows?'card':'';
+  x.innerHTML=rows?`<h3>${title}</h3>`+rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join(''):'';
+}
+function cards(base){
+  const g=1+num('gst')/100,w=netWt(),p=num('kt')/1000,metal=base*p*w,making=metal*num('mk')/100,total=(metal+making)*g;
+  card('total',T('आपके सोने का अनुमान','Your gold estimate'),[[T('शुद्ध वज़न','Net weight'),w+' g'],[T('सोने की कीमत','Gold value'),rs(metal)],[T('मेकिंग','Making'),rs(making)],['GST',rs(total-metal-making)],[T('कुल','Total'),rs(total)]]);
+  const bill=num('bill'),d=bill-total;
+  card('billout',T('बिल जाँच','Bill check'),bill&&total?[[T('आपका बिल','Your bill'),rs(bill)],[T('अनुमान','Estimate'),rs(total)],[d>0?T('ज़्यादा','Higher by'):T('कम','Lower by'),rs(Math.abs(d))]]:null);
+  const q=num('quote');
+  card('hidden',T('चार्ज का हिसाब','Charge breakdown'),q&&metal?[[T('सोने की कीमत','Gold value'),rs(metal)],['GST',rs(q-q/g)],[T('मेकिंग व अन्य','Making and other'),rs(q/g-metal)],[T('असल मेकिंग','Effective making'),((q/g/metal-1)*100).toFixed(1)+'%']]:null);
+  const old=base*num('ocode')/1000*num('owt')*Math.max(0,1-num('ocut')/100),cash=total-old;
+  card('exch',T('एक्सचेंज हिसाब','Exchange summary'),num('owt')?[[T('नया गहना','New item'),rs(total)],[T('पुराने की कीमत','Old gold value'),rs(old)],[cash>=0?T('आप देंगे','You pay'):T('आपको मिलेंगे','You get'),rs(Math.abs(cash))]]:null);
+  const cut=metal*num('cut')/100;
+  card('sellout',T('बेचने का अनुमान','Resale estimate'),[[T('सोने की कीमत','Gold value'),rs(metal)],[T('कटौती','Deduction'),rs(cut)],[T('मिलेंगे','You may get'),rs(Math.max(0,metal-cut))]]);
+  const per=base*p*g*(1+num('mk')/100);
+  card('budout',T('बजट में सोना','Gold in budget'),[[T('बजट','Budget'),rs(num('bud'))],[T('1 ग्राम (मेकिंग, GST सहित)','1 g with making and GST'),rs(per)],[T('मिलेगा','You can buy'),(num('bud')/per).toFixed(2)+' g']]);
+  const [x,y]=[['ra','ma'],['rb','mb']].map(([r,m])=>num(r)/10*w*(1+num(m)/100)*g);
+  card('cmpout',T('दुकान तुलना','Shop comparison'),x&&y?[['A',rs(x)],['B',rs(y)],[x===y?T('बराबर','Same'):(x<y?'A':'B')+T(' सस्ती',' cheaper'),rs(Math.abs(x-y))]]:null);
+  const end=new Date($('td').value),months=Math.max(1,Math.ceil((end-Date.now())/(864e5*30.44))),goal=num('tg')*base*p*g;
+  card('plan',T('शादी गोल्ड प्लान','Wedding gold plan'),goal&&end>Date.now()?[[T('लक्ष्य','Target'),num('tg')+' g'],[T('आज की लागत (मेकिंग बिना)','Cost today, without making'),rs(goal)],[T('महीने','Months'),months],[T('हर महीने','Per month'),rs(goal/months)]]:null);
+}
+function km(a,b,c,d){
+  const r=Math.PI/180,h=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;
+  return 12742*Math.asin(Math.sqrt(h));
+}
+$('near').onclick=()=>{
+  const st=$('nstat'),box=$('shops');box.textContent='';
+  const fail=()=>st.textContent=T('लोकेशन या दुकान की सूची नहीं मिली। नीचे Google Maps लिंक इस्तेमाल करें।','Could not get location or shops. Use the Google Maps link below.');
+  if(!navigator.geolocation)return fail();
+  st.textContent=T('दुकानें खोज रहे हैं…','Searching…');
+  navigator.geolocation.getCurrentPosition(async({coords:{latitude:la,longitude:lo}})=>{
+    try{
+      const query=`[out:json][timeout:20];nwr["shop"="jewelry"](around:10000,${la},${lo});out center 60;`;
+      const res=await getJSON('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query));
+      const list=res.elements.map(e=>{const y=e.lat??e.center?.lat,x=e.lon??e.center?.lon;return{name:e.tags?.name,y,x,d:km(la,lo,y,x)};}).filter(e=>e.name).sort((a,b)=>a.d-b.d).slice(0,8);
+      st.textContent=list.length?T('10 km के अंदर (सीधी दूरी):','Within 10 km (straight line):'):T('इस मैप डेटा में पास कोई दुकान नहीं मिली। Google Maps देखें।','No shop found in this map data. Try Google Maps.');
+      list.forEach(o=>{
+        const row=document.createElement('div'),n=document.createElement('b'),k=document.createElement('span'),a=document.createElement('a');
+        row.className='shop';n.textContent=o.name;k.textContent=o.d.toFixed(1)+' km';
+        a.textContent='🧭 '+T('रास्ता देखें','Directions');a.target='_blank';a.rel='noopener';
+        a.href=`https://www.google.com/maps/dir/?api=1&origin=${la},${lo}&destination=${o.y},${o.x}`;
+        row.append(n,k,a);box.append(row);
+      });
+    }catch(e){fail();}
+  },fail,{enableHighAccuracy:true,timeout:15000});
+};
+
+const loadAll=()=>{load();loadSilver();};
+$('refresh').onclick=loadAll;
+loadAll();
+setInterval(loadAll,60000);
+;
+(()=>{
+  const $=id=>document.getElementById(id),q=x=>document.querySelector(x),main=q('main'),el=(t,id)=>{const e=document.createElement(t);if(id)e.id=id;return e;};
+  const two=(h,e)=>`<span class="h">${h}</span><span class="e">${e}</span>`;
+  const box=el('div','inputs'),slider=el('input'),wt=$('wt');
+  slider.type='range';slider.min=1;slider.max=100;slider.value=wt.value;slider.setAttribute('aria-label','Weight slider');
+  slider.oninput=()=>{wt.value=slider.value;wt.dispatchEvent(new Event('input'));};
+  wt.addEventListener('input',()=>slider.value=wt.value);
+  box.append(slider,wt.closest('.grid'));
+  const alertBox=$('alert');
+  const panels=[];let cur;
+  [...main.children].forEach(n=>{
+    if(n.id==='lang'||n.contains($('man')))return;
+    if(!cur||n.tagName==='H2'){cur=el('section');panels.push(cur);}
+    cur.append(n);
+  });
+  if(!panels[0].querySelector('h2')){const h=el('h2');h.innerHTML=two('सोने का भाव','Gold rate');panels[0].prepend(h);}
+  const groups=[
+    ['🏠',two('होम','Home'),['#home']],
+    ['📈',two('भाव','Rates'),['#rows','#s1','#cu1','#chart','#target']],
+    ['🧮',two('हिसाब','Calculate'),['#total','#budout','#sellout','#exch']],
+    ['🛍️',two('दुकान','Shop'),['#billout','#hidden','#cmpout','#slip','a[href*=maps]']],
+    ['💰',two('मेरा सोना','My gold'),['#diary','#plan']]
+  ].map(g=>({icon:g[0],name:g[1],list:g[2].map(x=>panels.find(p=>p.querySelector(x))).filter(Boolean),last:0}));
+  const nav=el('nav'),chips=el('div','chips');
+  function show(i,j){
+    const g=groups[i],p=g.list[j];g.last=j;
+    panels.forEach(x=>x.hidden=x!==p);
+    [...nav.children].forEach((b,k)=>b.classList.toggle('on',k===i));
+    chips.textContent='';
+    g.list.forEach((x,k)=>{const b=el('button');b.innerHTML=x.querySelector('h2').innerHTML;b.className=k===j?'on':'';b.onclick=()=>show(i,k);chips.append(b);});
+    if(p.querySelector('#total,#billout,#sellout,#budout,#cmpout,#hidden,#exch,#slip,#plan')){box.hidden=false;p.querySelector('h2').after(box);}
+    else{box.hidden=true;main.append(box);}
+    try{localStorage.setItem('goldTab2',i+','+j);}catch(e){}
+  }
+  groups.forEach((g,i)=>{const b=el('button');b.innerHTML=`<b>${g.icon}</b>${g.name}`;b.onclick=()=>{show(i,g.last);scrollTo(0,0);};nav.append(b);});
+  box.hidden=true;
+  main.append(alertBox,chips,...panels,box);
+  document.body.append(nav);
+  let i=0,j=0;
+  try{[i,j]=(localStorage.getItem('goldTab2')||'0,0').split(',').map(Number);}catch(e){}
+  if(!groups[i]?.list[j])i=j=0;
+  show(i,j);
+
+  window.hist=window.hist||null;
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{show(...b.dataset.go.split(',').map(Number));scrollTo(0,0);});
+  const picks=(id,list,unit)=>{
+    const row=el('div');row.className='picks';
+    list.forEach(v=>{const b=el('button');b.textContent=v[1]+unit;b.onclick=()=>{$(id).value=v[0];$(id).dispatchEvent(new Event('input'));};row.append(b);});
+    box.prepend(row);
+  };
+  picks('kt',[[999,'24K'],[916,'22K'],[750,'18K']],'');
+  picks('wt',[[2,2],[5,5],[8,8],[10,10]],' g');
+  const adv=el('details');adv.innerHTML='<summary>⚙️ '+two('एडवांस सेटिंग','Advanced settings')+'</summary>';
+  adv.append($('duty').closest('label'),$('gst').closest('label'),$('man').closest('label'));
+  main.append(adv);
+  const tip=el('p','tip');$('chart').after(tip);
+  $('chart').onpointermove=$('chart').onpointerdown=e=>{
+    const h=window.hist,svg=$('chart').querySelector('svg');if(!h||!svg)return;
+    const r=svg.getBoundingClientRect(),k=Math.round(Math.min(1,Math.max(0,(e.clientX-r.left)/(r.width||1)))*(h.length-1));
+    tip.textContent=`${h[k].date}: ₹ ${Math.round(h[k].v).toLocaleString('en-IN')}`;
+  };
+  const big=$('big'),retry=el('button','retry');retry.innerHTML=two('दोबारा कोशिश करें','Try again');retry.hidden=true;retry.onclick=()=>$('refresh').click();
+  $('status').after(retry);
+  const check=()=>{big.classList.toggle('loading',big.textContent.includes('…'));retry.hidden=!/नहीं|could not/.test($('status').textContent);};
+  new MutationObserver(check).observe(q('header'),{childList:true,subtree:true,characterData:true});check();
+  const theme=el('button','theme'),root=document.documentElement;theme.textContent='🌓';theme.setAttribute('aria-label','Light or dark');
+  theme.onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':window.matchMedia?.('(prefers-color-scheme: dark)').matches;root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('goldTheme',root.dataset.theme);}catch(e){}};
+  try{const t=localStorage.getItem('goldTheme');if(t)root.dataset.theme=t;}catch(e){}
+  $('lang').after(theme);
+
+  const day=el('p','day');q('header div').append(day);
+  const url=d=>`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${d}/v1/currencies/usd.json`;
+  const get=d=>fetch(url(d)).then(r=>r.json()).then(x=>({date:x.date,v:x.usd.inr/x.usd.xau}));
+  get('latest').then(async a=>{
+    const b=await get(new Date(Date.parse(a.date)-864e5).toISOString().slice(0,10));
+    const c=(a.v/b.v-1)*100;
+    if(Number.isFinite(c))day.innerHTML=`${c>=0?'▲':'▼'} ${Math.abs(c).toFixed(2)}% `+two('पिछले दिन से','vs previous day');
+  }).catch(()=>{});
+})();
+
+;(()=>{
+  const lines=[["आज का थोड़ा सोना, कल का बड़ा सहारा।", "A little gold today, strong support tomorrow."], ["पहला ग्राम ख़रीदिए, ख़ज़ाने की शुरुआत कीजिए।", "Buy your first gram and start your treasure."], ["अपनों को दीजिए वो तोहफ़ा जो पीढ़ियों तक साथ रहे।", "Give a gift that stays for generations."], ["सोना सिर्फ़ गहना नहीं, घर का भरोसा है।", "Gold is more than jewellery, it is a family’s confidence."], ["शादी का सपना है? सोना आज से जोड़ना शुरू कीजिए।", "Dreaming of a wedding? Start saving gold today."], ["हर त्योहार पर थोड़ा सोना, हर साल बड़ी ख़ुशी।", "A little gold every festival, more joy every year."], ["बूँद-बूँद से घड़ा, ग्राम-ग्राम से ख़ज़ाना।", "Gram by gram, a treasure grows."], ["आपकी मेहनत चमके, सोने के रूप में।", "Let your hard work shine as gold."], ["बेटी की मुस्कान, माँ का मान: सोने का एक प्यारा उपहार।", "A golden gift for a daughter’s smile and a mother’s pride."], ["ख़ुद को भी दीजिए एक सुनहरा इनाम।", "Reward yourself with something golden."], ["सही भाव जानिए और भरोसे से सोना ख़रीदिए।", "Know the right price and buy gold with confidence."], ["शुभ शुरुआत सोने से, समझदारी हिसाब से।", "Begin with gold, decide with good sense."]];
+  let order=[],at=0;
+  try{const s=JSON.parse(localStorage.getItem('goldLines'));if(Array.isArray(s.order)&&s.order.length===lines.length){order=s.order;at=s.at;}}catch(e){}
+  if(!order.length||at>=order.length){
+    const last=order[order.length-1];
+    order=lines.map((_,i)=>i);
+    for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+    if(order[0]===last)order.push(order.shift());
+    at=0;
+  }
+  const [hi,en]=lines[order[at]];
+  try{localStorage.setItem('goldLines',JSON.stringify({order,at:at+1}));}catch(e){}
+  const h=new Date().getHours(),g=h<12?'सुप्रभात ☀️':h<17?'नमस्ते 🙏':'शुभ संध्या 🌙';
+  document.getElementById('greet').textContent=g;
+  const line=document.getElementById('line'),small=document.createElement('small');
+  line.textContent=hi;small.textContent=en;line.append(small);
+  document.getElementById('enter').onclick=()=>document.getElementById('welcome').remove();
+})();
+
+;(()=>{
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const head=document.querySelector('header div'),two=(h,e)=>`<span class="h">${h}</span><span class="e">${e}</span>`;
+  const off=document.createElement('p');off.innerHTML=two('⚠️ इंटरनेट नहीं है। भाव पुराना हो सकता है।','⚠️ Offline. Rates may be old.');
+  const net=()=>off.hidden=navigator.onLine;net();addEventListener('online',net);addEventListener('offline',net);
+  const b=document.createElement('button');b.innerHTML=two('📲 ऐप इंस्टॉल करें','📲 Install app');b.hidden=true;head.append(off,b);
+  let ask;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;b.hidden=false;});
+  b.onclick=()=>{if(ask)ask.prompt();ask=null;b.hidden=true;};
+  addEventListener('appinstalled',()=>b.hidden=true);
+})();
+
+;(()=>{
+  let had=false;
+  async function loadCopper(){
+    const st=$('custat');
+    try{
+      const [m,f]=await Promise.all([getJSON('https://api.gold-api.com/price/HG'),getJSON('https://open.er-api.com/v6/latest/USD')]);
+      if(!(m.price>0&&f.rates&&f.rates.INR>0))throw new Error('bad data');
+      const kg=m.price/0.45359237*f.rates.INR;
+      [['cu1',.1],['cu5',.5],['cu10',1]].forEach(([id,w])=>$(id).textContent=rs(kg*w));
+      had=true;
+      st.textContent=T('भाव का समय: ','Price time: ')+new Date(m.updatedAt||Date.now()).toLocaleString('en-IN');
+    }catch(e){
+      st.textContent=had?T('नया भाव नहीं मिला, पुराना दिख रहा है।','Could not refresh, showing the earlier rate.'):T('तांबे का भाव लोड नहीं हुआ।','Copper rate could not be loaded.');
+    }
+  }
+  loadCopper();setInterval(loadCopper,60000);
+  $('refresh').addEventListener('click',loadCopper);
+  $('lang').addEventListener('click',loadCopper);
+})();
+</script>
+</body>
+</html>
